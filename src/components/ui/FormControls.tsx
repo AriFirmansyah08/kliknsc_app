@@ -1,5 +1,5 @@
 import type { FieldDef, FormValues } from "@/constants/daftarAgen";
-import { API_URL, getNipReferensi, type NipReferensi } from "@/services/auth";
+import { API_URL } from "@/services/auth";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, {
   DateTimePickerAndroid,
@@ -230,69 +230,6 @@ export function ChoiceField({
   );
 }
 
-/* ---------- NIP referensi (dari API) ---------- */
-
-let nipCache: NipReferensi[] | null = null;
-
-const labelNip = (n: NipReferensi) => `${n.nip} - ${n.nama}`;
-
-function useNipList() {
-  const [list, setList] = useState<NipReferensi[]>(nipCache ?? []);
-  const [loading, setLoading] = useState(!nipCache);
-
-  useEffect(() => {
-    if (nipCache) return;
-    getNipReferensi()
-      .then((res) => {
-        nipCache = res.data;
-        setList(res.data);
-      })
-      .catch(() => setList([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { list, loading };
-}
-
-export function NipField({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const { list, loading } = useNipList();
-
-  const options = useMemo(
-    () => list.map((n) => ({ value: n.nip, label: labelNip(n) })),
-    [list],
-  );
-  const selectedItem = list.find((n) => n.nip === value);
-
-  return (
-    <>
-      <Pressable style={styles.box} onPress={() => setOpen(true)}>
-        <Text style={value ? styles.value : styles.placeholder}>
-          {selectedItem ? labelNip(selectedItem) : value || "Pilih NIP"}
-        </Text>
-        <Ionicons name="chevron-down" size={20} color="#333" />
-      </Pressable>
-      <PickerSheet
-        visible={open}
-        options={options}
-        loading={loading}
-        selected={value}
-        onClose={() => setOpen(false)}
-        onPick={(o) => {
-          setOpen(false);
-          onChange(o.value);
-        }}
-      />
-    </>
-  );
-}
-
 function ReadonlyField({
   value,
   placeholder,
@@ -309,18 +246,6 @@ function ReadonlyField({
   );
 }
 
-function NamaKbaField({
-  nip,
-  placeholder,
-}: {
-  nip: string;
-  placeholder?: string;
-}) {
-  const { list } = useNipList();
-  const nama = list.find((n) => n.nip === nip)?.nama ?? "";
-  return <ReadonlyField value={nama} placeholder={placeholder} />;
-}
-
 export function FormField({
   field,
   value,
@@ -333,27 +258,12 @@ export function FormField({
   values: FormValues;
   onChange: (v: string) => void;
   onPick: (o: Option) => void;
-  onNipPick?: (item: NipReferensi) => void;
 }) {
-  if (field.type === "nip") {
-    return (
-      <Labeled label={field.label} hint={field.hint}>
-        <NipField value={value} onChange={onChange} />
-      </Labeled>
-    );
-  }
 
   if (field.type === "readonly") {
     return (
       <Labeled label={field.label} hint={field.hint}>
-        {field.key === "namaKba" ? (
-          <NamaKbaField
-            nip={values.nip ?? ""}
-            placeholder={field.placeholder}
-          />
-        ) : (
-          <ReadonlyField value={value} placeholder={field.placeholder} />
-        )}
+        <ReadonlyField value={value} placeholder={field.placeholder} />
       </Labeled>
     );
   }

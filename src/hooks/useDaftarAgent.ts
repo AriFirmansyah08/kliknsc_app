@@ -7,7 +7,13 @@ import {
   emptyValues,
   visibleFields,
 } from "@/constants/daftarAgen";
-import { submitAppAgent, uploadDokumenAgent } from "@/services/agent";
+import {
+  cekSpkAgen,
+  submitAppAgent,
+  uploadDokumenAgent,
+  validasiTahapAgen,
+} from "@/services/agent";
+import { getNipReferensi } from "@/services/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -36,7 +42,9 @@ export function useDaftarAgent() {
   const [returnToReview, setReturnToReview] = useState(false);
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [loading, setLoading] = useState(false);
+
   const [ready, setReady] = useState(false);
+  const [gateOk, setGateOk] = useState(false);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   // muat draf saat layar dibuka
@@ -51,6 +59,19 @@ export function useDaftarAgent() {
       })
       .catch(() => {})
       .finally(() => setReady(true));
+  }, []);
+
+  // gerbang: nomor harus punya SPK sebelum form bisa dipakai
+  useEffect(() => {
+    cekSpkAgen()
+      .then(() => setGateOk(true))
+      .catch((e: any) => {
+        Alert.alert(
+          "Belum bisa mendaftar",
+          e.message ?? "Nomor ini belum memiliki SPK agen",
+          [{ text: "OK", onPress: () => router.back() }],
+        );
+      });
   }, []);
 
   // simpan draf otomatis (ditunda 400ms)
@@ -98,12 +119,60 @@ export function useDaftarAgent() {
     return null;
   };
 
-  const next = () => {
-    const err = cekField(activeFields());
+  // field yang tampil di tahap tertentu, foto dikecualikan, field API dikirim kodenya
+  const payloadDari = (fields: FieldDef[]): FormValues => {
+    const out: FormValues = {};
+    fields.forEach((f) => {
+      if (f.type === "photo") return;
+      out[f.key] =
+        f.type === "remote"
+          ? (values[`${f.key}Kode`] ?? "")
+          : (values[f.key] ?? "");
+    });
+    return out;
+  };
+
+  // nama KBA terisi otomatis saat NIP diketik (ditunda 500ms)
+  useEffect(() => {
+    const nip = (values.nip ?? "").trim();
+    if (nip.length < 3) {
+      setField("namaKba", "");
+      return;
+    }
+    const t = setTimeout(() => {
+      getNipReferensi(nip)
+        .then((res) => setField("namaKba", res.data.nama))
+        .catch(() => setField("namaKba", ""));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [values.nip]);
+
+  const next = async () => {
+    const fields = activeFields();
+    const err = cekField(fields);
     if (err) {
       Alert.alert("Periksa lagi", err);
       return;
     }
+
+    if (step !== DOC_STEP || docStage === 0) {
+      try {
+        setLoading(true);
+        const res = await validasiTahapAgen(step, payloadDari(fields));
+        if (step === 0 && res.nama_kba) {
+          setField("namaKba", res.nama_kba);
+        }
+      } catch (e: any) {
+        Alert.alert(
+          "Ada yang perlu diperbaiki",
+          e.message ?? "Data belum valid",
+        );
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
+
     if (step === DOC_STEP && docStage === 0) {
       setDocStage(1);
       return;
@@ -183,6 +252,7 @@ export function useDaftarAgent() {
     submit,
     loading,
     ready,
+    gateOk,
     savedAt,
   };
 }

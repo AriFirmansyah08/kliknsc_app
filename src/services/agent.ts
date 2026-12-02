@@ -30,7 +30,7 @@ export const submitAppAgent = (values: Record<string, string>) =>
     body: values,
   });
 
-  export const getAgentStatus = () =>
+export const getAgentStatus = () =>
   authRequest("/agent/status") as Promise<AgentStatusResponse>;
 
 // foto dikirim sebagai base64
@@ -68,3 +68,14 @@ export type PengajuanPage = {
 export const getPengajuan = (page: number) =>
   authRequest(`/pengajuan?page=${page}`) as Promise<PengajuanPage>;
 
+export const validasiTahapAgen = (
+  tahap: number,
+  data: Record<string, string>,
+) =>
+  authRequest("/agent/validasi-tahap", {
+    method: "POST",
+    body: { tahap, data },
+  });
+
+export const cekSpkAgen = () =>
+  authRequest("/agent/cek-spk", { method: "POST" });

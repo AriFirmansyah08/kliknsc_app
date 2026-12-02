@@ -80,14 +80,16 @@ export const DAFTAR_STEPS: StepDef[] = [
       {
         key: "nip",
         label: "NIP referensi",
-        type: "nip",
+        type: "text",
         required: true,
+        maxLength: 20,
         hint: "Tanyakan NIP ke KBA kamu.",
       },
       {
         key: "namaKba",
         label: "Nama KBA",
         type: "readonly",
+        required: true,
         placeholder: "Otomatis terisi dari NIP",
       },
       {
@@ -236,6 +238,7 @@ export const DAFTAR_STEPS: StepDef[] = [
         key: "kelurahan",
         label: "Kelurahan / desa",
         type: "remote",
+        required: true,
         source: {
           path: "/wilayah/kelurahan",
           parentKey: "kecamatanKode",
@@ -250,8 +253,8 @@ export const DAFTAR_STEPS: StepDef[] = [
         key: "kodePos",
         label: "Kode pos",
         type: "number",
+        required: true,
         maxLength: 5,
-        hint: "Terisi otomatis dari kelurahan. Ubah jika tidak sesuai.",
       },
     ],
   },

@@ -136,8 +136,11 @@ async function get(path: string, fallbackError: string) {
   return data;
 }
 
-export function getNipReferensi(): Promise<{ data: NipReferensi[] }> {
-  return get("/agent/nip-referensi", "Gagal memuat daftar NIP");
+export function getNipReferensi(nip: string): Promise<{ data: NipReferensi }> {
+  return get(
+    `/agent/nip-referensi?nip=${encodeURIComponent(nip)}`,
+    "NIP tidak ditemukan",
+  );
 }
 
 export function verifikasiAgen(

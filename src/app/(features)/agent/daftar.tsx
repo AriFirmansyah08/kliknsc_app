@@ -9,7 +9,6 @@ import {
 } from "@/constants/daftarAgen";
 
 import { Ionicons } from "@expo/vector-icons";
-import { usePreventScreenCapture } from "expo-screen-capture";
 import {
   ActivityIndicator,
   Pressable,
@@ -19,13 +18,19 @@ import {
   View,
 } from "react-native";
 
+import {
+  allowScreenCaptureAsync,
+  preventScreenCaptureAsync,
+} from "expo-screen-capture";
+import { useEffect } from "react";
 import { useDaftarAgent } from "../../../hooks/useDaftarAgent";
 
 const RED = "#E8311A";
+const REKENING_STEP = DAFTAR_STEPS.findIndex(
+  (s) => s.title === "NPWP & rekening",
+);
 
 export default function DaftarAgen() {
-  usePreventScreenCapture();
-
   const {
     step,
     docStage,
@@ -37,11 +42,21 @@ export default function DaftarAgen() {
     submit,
     loading,
     ready,
+    gateOk,
     savedAt,
     pickRemote,
   } = useDaftarAgent();
 
-  if (!ready) {
+  useEffect(() => {
+    const dilindungi = step === REKENING_STEP || step === DOC_STEP;
+    if (!dilindungi) return;
+    preventScreenCaptureAsync();
+    return () => {
+      allowScreenCaptureAsync();
+    };
+  }, [step]);
+
+  if (!ready || !gateOk) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={RED} />
