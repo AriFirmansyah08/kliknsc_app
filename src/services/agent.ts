@@ -24,7 +24,6 @@ export type AgentStatusResponse = {
   agent: AgentInfo | null;
 };
 
-// data lengkap ke tabel agent
 export const submitAppAgent = (values: Record<string, string>) =>
   authRequest("/agent/submit_app", {
     method: "POST",
@@ -68,3 +67,4 @@ export type PengajuanPage = {
 
 export const getPengajuan = (page: number) =>
   authRequest(`/pengajuan?page=${page}`) as Promise<PengajuanPage>;
+

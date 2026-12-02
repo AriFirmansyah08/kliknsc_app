@@ -50,6 +50,15 @@ export default function RegisterScreen() {
     try {
       setLoading(true);
       const cek = await cekNoTelpAgen(phone);
+
+      if (cek.punya_akun) {
+        Alert.alert(
+          "Sudah terdaftar",
+          "Nomor ini sudah punya akun, silakan login.",
+        );
+        return;
+      }
+
       if (cek.ada) {
         Alert.alert(
           "Nomor sudah terdaftar",

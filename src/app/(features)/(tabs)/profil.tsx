@@ -9,7 +9,7 @@ import {
   RefreshControl,
   ScrollView,
   Text,
-  View
+  View,
 } from "react-native";
 import {
   CS_WA,
@@ -97,9 +97,9 @@ export default function Profil() {
     );
   }
 
-const { user, agent, status } = data;
-const name = agent?.nama_lengkap || user.name || user.phone;
-const isActive = status === "active";
+  const { user, agent, status } = data;
+  const name = agent?.nama_lengkap || user.name || user.phone;
+  const isActive = status === "active";
 
   return (
     <ScrollView
@@ -149,7 +149,12 @@ const isActive = status === "active";
           icon="call-outline"
           title="Ganti nomor HP"
           sub={user.phone}
-          onPress={() => Alert.alert("Segera hadir")}
+          onPress={() =>
+            router.push({
+              pathname: "/ganti-nomor",
+              params: { nohpLama: user.phone },
+            })
+          }
         />
         <View style={styles.divider} />
         <MenuRow

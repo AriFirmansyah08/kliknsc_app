@@ -10,13 +10,18 @@ import {
   View,
 } from "react-native";
 import { RED, styles } from "../../components/app.style/otp.style";
-import { registerUser, requestOtp, verifyOtp } from "../../services/auth";
+import {
+  registerUser,
+  requestOtp,
+  verifikasiOtpAgen,
+  verifyOtp,
+} from "../../services/auth";
 const OTP_LENGTH = 6;
 
 export default function OtpScreen() {
   const { phone, mode, password } = useLocalSearchParams<{
     phone: string;
-    mode: "register" | "reset";
+    mode: "register" | "reset" | "agen";
     password?: string;
   }>();
 
@@ -34,6 +39,14 @@ export default function OtpScreen() {
   const submit = async (otp: string) => {
     try {
       setLoading(true);
+
+      if (mode === "agen") {
+        // Verifikasi OTP sekaligus membuat akun agen dan menyimpan sesi
+        await verifikasiOtpAgen(phone, otp);
+        router.replace("/(features)/(tabs)/home");
+        return;
+      }
+
       if (mode === "register") {
         await registerUser(phone, password ?? "", otp);
         router.replace("/(features)/(tabs)/home");
@@ -91,7 +104,11 @@ export default function OtpScreen() {
           <Ionicons name="arrow-back" size={24} color="#111" />
         </Pressable>
         <Text style={styles.headerTitle}>
-          {mode === "register" ? "Verifikasi nomor" : "Lupa password"}
+          {mode === "register"
+            ? "Verifikasi nomor"
+            : mode === "agen"
+              ? "Verifikasi akun agen"
+              : "Lupa password"}
         </Text>
       </View>
 

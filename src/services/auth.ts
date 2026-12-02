@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { clearSession, getSession, saveSession } from "./session";
 
 // export const API_URL = "http://192.168.1.17:8000/api";
-export const API_URL = "http://10.64.144.84:8000/api";
+export const API_URL = "http://10.17.88.84:8000/api";
 // export const API_URL = "http://192.168.1.12:8000/api";
 // export const API_URL = "http://172.26.86.65:8000/api";
 const SESSION_EXPIRED = "SESSION_EXPIRED";
@@ -38,7 +38,6 @@ async function post(path: string, body: object, fallbackError: string) {
   return data;
 }
 
-// Dipakai semua request yang butuh login (termasuk service lain)
 export async function authRequest(
   path: string,
   options: { method?: "GET" | "POST"; body?: object } = {},
@@ -81,7 +80,7 @@ export async function login(phone: string, password: string) {
 
 export function requestOtp(
   phone: string,
-  mode: "register" | "reset",
+  mode: "register" | "reset" | "agen",
   channel: "whatsapp" | "sms" = "whatsapp",
 ) {
   return post("/otp/request", { phone, mode, channel }, "Gagal mengirim kode");
@@ -90,7 +89,7 @@ export function requestOtp(
 export function verifyOtp(
   phone: string,
   otp: string,
-  mode: "register" | "reset",
+  mode: "register" | "reset" | "agen",
 ) {
   return post("/otp/verify", { phone, otp, mode }, "Kode OTP tidak valid");
 }
@@ -117,7 +116,9 @@ export function resetPassword(phone: string, otp: string, password: string) {
   );
 }
 
-export function cekNoTelpAgen(noTelp: string): Promise<{ ada: boolean }> {
+export function cekNoTelpAgen(
+  noTelp: string,
+): Promise<{ ada: boolean; punya_akun: boolean }> {
   return post("/agent/cek-nomor", { no_telp: noTelp }, "Gagal mengecek nomor");
 }
 
@@ -139,17 +140,25 @@ export function getNipReferensi(): Promise<{ data: NipReferensi[] }> {
   return get("/agent/nip-referensi", "Gagal memuat daftar NIP");
 }
 
-export async function verifikasiAgen(
+export function verifikasiAgen(
   phone: string,
   nik: string,
   password: string,
-) {
-  const data = await post(
+): Promise<{ message: string; butuh_otp: boolean }> {
+  return post(
     "/agent/verifikasi",
     { no_telp: phone, nik, password },
     "Verifikasi gagal",
   );
-  if (data.token) await saveSession(data.token, data.expires_in);
+}
+
+export async function verifikasiOtpAgen(phone: string, otp: string) {
+  const data = await post(
+    "/agent/verifikasi/otp",
+    { no_telp: phone, otp },
+    "Kode OTP tidak valid",
+  );
+  await saveSession(data.token, data.expires_in);
   return data;
 }
 

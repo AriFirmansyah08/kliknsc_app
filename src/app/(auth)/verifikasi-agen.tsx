@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { verifikasiAgen } from "../../services/auth";
+import { requestOtp, verifikasiAgen } from "../../services/auth";
 
 const RED = "#E8311A";
 const DARK_RED = "#C41E0A";
@@ -28,20 +28,23 @@ export default function VerifikasiAgen() {
   const nikValid = nik.length === 16;
 
   const verifikasi = async () => {
-    if (!nikValid) return;
+    if (!nikValid || !phone || !password) return;
     try {
       setLoading(true);
-      await verifikasiAgen(phone, nik, password);
-      Alert.alert("Berhasil", "Akun agen kamu sudah aktif.", [
-        {
-          text: "OK",
-          onPress: () => router.replace("/(features)/(tabs)/home"),
-        },
-      ]);
+      const res = await verifikasiAgen(phone, nik, password);
+
+      if (res.butuh_otp) {
+        await requestOtp(phone, "agen");
+        // Password tidak dikirim lagi ke layar OTP, backend sudah menyimpannya di sesi sementara
+        router.push({
+          pathname: "/otp",
+          params: { phone, mode: "agen" },
+        });
+      }
     } catch (err: any) {
       if (err.status === 429) {
         Alert.alert("Percobaan habis", err.message, [
-          { text: "OK", onPress: () => router.replace("/(auth)/login") },
+          { text: "OK", onPress: () => router.replace("/login") },
         ]);
         return;
       }
