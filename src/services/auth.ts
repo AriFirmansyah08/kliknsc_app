@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { clearSession, getSession, saveSession } from "./session";
 
 // export const API_URL = "http://192.168.1.17:8000/api";
-export const API_URL = "http://10.17.88.84:8000/api";
+export const API_URL = "http://10.84.215.84:8000/api";
 // export const API_URL = "http://192.168.1.12:8000/api";
 // export const API_URL = "http://172.26.86.65:8000/api";
 const SESSION_EXPIRED = "SESSION_EXPIRED";

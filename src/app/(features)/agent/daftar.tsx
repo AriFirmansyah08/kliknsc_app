@@ -42,7 +42,6 @@ export default function DaftarAgen() {
     submit,
     loading,
     ready,
-    gateOk,
     savedAt,
     pickRemote,
   } = useDaftarAgent();
@@ -56,7 +55,7 @@ export default function DaftarAgen() {
     };
   }, [step]);
 
-  if (!ready || !gateOk) {
+  if (!ready) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={RED} />

@@ -76,6 +76,3 @@ export const validasiTahapAgen = (
     method: "POST",
     body: { tahap, data },
   });
-
-export const cekSpkAgen = () =>
-  authRequest("/agent/cek-spk", { method: "POST" });

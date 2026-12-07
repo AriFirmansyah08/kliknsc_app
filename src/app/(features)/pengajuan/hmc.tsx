@@ -154,7 +154,6 @@ export default function HmcScreen() {
     });
   }
 
-  // Ganti sumber: pilihan sumber ikut dikosongkan
   function pilihSumber(val: string) {
     setV((prev) => ({ ...prev, sumberPk: val, pilihanSumber: "" }));
   }

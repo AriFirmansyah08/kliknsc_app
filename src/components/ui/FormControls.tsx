@@ -1,5 +1,4 @@
 import type { FieldDef, FormValues } from "@/constants/daftarAgen";
-import { API_URL } from "@/services/auth";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, {
   DateTimePickerAndroid,
@@ -13,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { API_URL, type NipReferensi } from "../../services/auth";
 import { Option, PickerSheet } from "./PickerSheet";
 
 const RED = "#E8311A";
@@ -230,6 +230,28 @@ export function ChoiceField({
   );
 }
 
+/* ---------- NIP (input manual, opsional) ---------- */
+
+export function NipField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <TextInput
+      style={styles.input}
+      value={value}
+      onChangeText={onChange}
+      placeholder="Kosongkan jika tidak ada"
+      placeholderTextColor="#999"
+      keyboardType="number-pad"
+      autoCapitalize="none"
+    />
+  );
+}
+
 function ReadonlyField({
   value,
   placeholder,
@@ -258,7 +280,15 @@ export function FormField({
   values: FormValues;
   onChange: (v: string) => void;
   onPick: (o: Option) => void;
+  onNipPick?: (item: NipReferensi) => void;
 }) {
+  if (field.type === "nip") {
+    return (
+      <Labeled label={field.label} hint={field.hint}>
+        <NipField value={value} onChange={onChange} />
+      </Labeled>
+    );
+  }
 
   if (field.type === "readonly") {
     return (

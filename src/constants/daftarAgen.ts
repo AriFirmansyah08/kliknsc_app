@@ -30,7 +30,7 @@ export type FieldDef = {
   source?: {
     path: string;
     parentKey?: string;
-    query?: Record<string, string>; // nama param API -> key di values
+    query?: Record<string, string>;
   };
 };
 
@@ -42,10 +42,16 @@ export type StepDef = {
 
 export const emptyValues: FormValues = {};
 
-/* ---------- aturan validasi ---------- */
-
 const nikRule = (v: string) =>
   /^\d{15,17}$/.test(v) ? null : "NIK harus 15 sampai 17 digit angka";
+
+const umurMinRule = (v: string) => {
+  const [y, m, d] = v.split("-").map(Number);
+  const lahir = new Date(y, m - 1, d);
+  const batas = new Date();
+  batas.setFullYear(batas.getFullYear() - 17);
+  return lahir <= batas ? null : "Minimal 17 tahun";
+};
 
 const emailRule = (v: string) =>
   /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(v)
@@ -53,15 +59,18 @@ const emailRule = (v: string) =>
     : "Format email tidak valid";
 
 const alamatRule = (v: string) =>
-  v.trim().split(/\s+/).filter(Boolean).length >= 5
+  v.trim().split(/\s+/).filter(Boolean).length >= 3
     ? null
-    : "Alamat minimal 5 kata";
+    : "Alamat minimal 3 kata";
 
 const rt3Rule = (label: string) => (v: string) =>
   /^\d{3}$/.test(v) ? null : `${label} harus 3 angka`;
 
 const npwpRule = (v: string) =>
   /^\d{15}$/.test(v) ? null : "Nomor NPWP harus 15 digit angka";
+
+const bankRule = (v: string) =>
+  /SEABANK|JAGO/i.test(v) ? "Bank ini tidak bisa dipilih" : null;
 
 /* ---------- langkah ---------- */
 
@@ -81,7 +90,7 @@ export const DAFTAR_STEPS: StepDef[] = [
         key: "nip",
         label: "NIP referensi",
         type: "text",
-        required: true,
+        required: false,
         maxLength: 20,
         hint: "Tanyakan NIP ke KBA kamu.",
       },
@@ -89,7 +98,7 @@ export const DAFTAR_STEPS: StepDef[] = [
         key: "namaKba",
         label: "Nama KBA",
         type: "readonly",
-        required: true,
+        required: false,
         placeholder: "Otomatis terisi dari NIP",
       },
       {
@@ -118,6 +127,8 @@ export const DAFTAR_STEPS: StepDef[] = [
         label: "Tanggal lahir",
         type: "date",
         required: true,
+        hint: "Minimal 17 tahun",
+        validate: umurMinRule,
       },
       {
         key: "jenisKelamin",
@@ -284,6 +295,7 @@ export const DAFTAR_STEPS: StepDef[] = [
         type: "remote",
         required: true,
         source: { path: "/dtdiri/bank" },
+        validate: bankRule,
       },
       {
         key: "nomorRekening",

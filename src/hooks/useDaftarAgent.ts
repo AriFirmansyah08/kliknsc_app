@@ -8,7 +8,6 @@ import {
   visibleFields,
 } from "@/constants/daftarAgen";
 import {
-  cekSpkAgen,
   submitAppAgent,
   uploadDokumenAgent,
   validasiTahapAgen,
@@ -59,19 +58,6 @@ export function useDaftarAgent() {
       })
       .catch(() => {})
       .finally(() => setReady(true));
-  }, []);
-
-  // gerbang: nomor harus punya SPK sebelum form bisa dipakai
-  useEffect(() => {
-    cekSpkAgen()
-      .then(() => setGateOk(true))
-      .catch((e: any) => {
-        Alert.alert(
-          "Belum bisa mendaftar",
-          e.message ?? "Nomor ini belum memiliki SPK agen",
-          [{ text: "OK", onPress: () => router.back() }],
-        );
-      });
   }, []);
 
   // simpan draf otomatis (ditunda 400ms)
@@ -163,10 +149,7 @@ export function useDaftarAgent() {
           setField("namaKba", res.nama_kba);
         }
       } catch (e: any) {
-        Alert.alert(
-          "Ada yang perlu diperbaiki",
-          e.message ?? "Data belum valid",
-        );
+        Alert.alert("Data belum valid", e.message ?? "Data belum valid");
         return;
       } finally {
         setLoading(false);
