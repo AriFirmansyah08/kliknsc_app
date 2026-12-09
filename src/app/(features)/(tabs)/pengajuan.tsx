@@ -53,7 +53,6 @@ export default function Pengajuan() {
     }
   }, []);
 
-  // dijalankan setiap layar ini dibuka, termasuk setelah kembali dari form daftar
   useFocusEffect(
     useCallback(() => {
       cek();

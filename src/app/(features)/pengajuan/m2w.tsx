@@ -64,17 +64,22 @@ const INITIAL: Values = {
 const SUMBER_OPTIONS = ["OFFLINE", "ONLINE"];
 
 const PILIHAN_SUMBER: Record<string, string[]> = {
-  OFFLINE: ["PENAWARAN LANGSUNG KE KONSUMEN", "REFERENSI KELUARGA/ TEMAN"],
+  OFFLINE: ["PENAWARAN LANGSUNG KE KONSUMEN", "REFERENSI KELUARGA/TEMAN"],
   ONLINE: [
     "IKLAN BERBAYAR DI FB/IG",
     "IKLAN MARKETPLACE DI FB",
     "GROUP FACEBOOK JUAL-BELI",
-    "STORY/ BROADCAST WA",
+    "STORY/BROADCAST WA",
     "POST ATAU STORY FB",
     "POST ATAU STORY IG",
     "POST ATAU STORY TIKTOK",
   ],
 };
+
+function kodePilihanSumber(sumber: string, pilihan: string): string {
+  const idx = (PILIHAN_SUMBER[sumber] ?? []).indexOf(pilihan);
+  return idx === -1 ? "" : `${sumber}${idx + 1}`;
+}
 
 function Section({
   title,
@@ -180,7 +185,7 @@ export default function M2wScreen() {
         kecamatan: v.kecamatan,
         kelurahan: v.kelurahan,
         sumberPk: v.sumberPk,
-        pilSumber: v.pilihanSumber,
+        pilSumber: kodePilihanSumber(v.sumberPk, v.pilihanSumber),
       });
 
       Alert.alert("Berhasil", "Pengajuan M2W terkirim.", [
